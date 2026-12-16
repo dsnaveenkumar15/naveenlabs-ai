@@ -65,3 +65,7 @@ and numbers are checked against it by code. A banned-word check keeps brand name
 - That general answers are reliable.
 - That the guard is fail-closed: it fails open to the keyword screens.
 - That limits survive a restart.
+
+## Try it
+
+Example questions to try, with what to expect, are in `test-data/README.md` next to this file.
