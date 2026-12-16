@@ -258,6 +258,56 @@
     .bubble { max-width: 92%; }
   }
 </style>
+<style>
+:root { --diag-mono: 'DM Mono', monospace; --diag-sans: 'DM Sans', system-ui, sans-serif; }
+/* Added: flowchart slide, tools strip and tech-stack slide (same look as the Web3 deck's flowchart) */
+.diag-slide.active { display: flex; flex-direction: column; zoom: 1 !important; }
+.diag-slide .slide-lead { max-width: none; margin-bottom: 0.5rem; }
+.diag-slide .slide-title { margin-bottom: 0.3rem; }
+.diag-wrap { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: 14px; border: 1px solid var(--border);
+  padding: 0.6rem; background: var(--panel); overflow-x: auto; overflow-y: hidden; }
+.diag-wrap .pick { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 0.3rem; }
+.diag-wrap .pick button { padding: 0.25rem 0.65rem; border-radius: 999px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text-dim);
+  font: 600 0.6rem var(--diag-mono, 'IBM Plex Mono', monospace); letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; }
+.diag-wrap .pick button:hover { color: var(--text); border-color: var(--accent); }
+.diag-wrap .pick button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #111; }
+.diag-wrap .pick button:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
+.diag-wrap svg { width: 100%; min-width: 900px; height: 100%; flex: 1 1 0; min-height: 0; }
+.diag-wrap text { font: 600 14px var(--diag-sans, inherit); fill: var(--text); text-anchor: middle; }
+.diag-wrap text.s { font: 500 11px var(--diag-mono, 'IBM Plex Mono', monospace); fill: var(--text-dimmer); }
+.diag-wrap text.l { text-anchor: start; }
+.diag-wrap .band text { font: 600 12px var(--diag-mono, 'IBM Plex Mono', monospace); letter-spacing: 0.06em; fill: var(--accent); text-anchor: start; text-transform: uppercase; }
+.diag-wrap .band line { stroke: var(--border); }
+.diag-wrap .ln { fill: none; stroke: #8e97aa; stroke-width: 2; }
+.diag-wrap .ln.ok { stroke: var(--ok, #43d69a); }
+.diag-wrap .ln.bad { stroke: var(--red-soft, #ff8a8a); }
+.diag-wrap .ln.yel { stroke: var(--amber-soft, #e9bd5b); }
+.diag-wrap .ln.dash { stroke-dasharray: 6 5; }
+.diag-wrap .st rect { fill: var(--panel-2); stroke: var(--border); stroke-width: 2; }
+.diag-wrap .st.m rect { stroke: var(--amber-soft, #e9bd5b); }
+.diag-wrap .st.ok rect { fill: rgba(67,214,154,0.12); stroke: var(--ok, #43d69a); }
+.diag-wrap .st.ok text:not(.s) { fill: var(--ok, #43d69a); }
+.diag-wrap .st.bad rect { fill: rgba(255,138,138,0.12); stroke: var(--red-soft, #ff8a8a); }
+.diag-wrap .st.bad text:not(.s) { fill: var(--red-soft, #ff8a8a); }
+.diag-wrap .st.yel rect { fill: rgba(233,189,91,0.12); stroke: var(--amber-soft, #e9bd5b); }
+.diag-wrap .st.yel text:not(.s) { fill: var(--amber-soft, #e9bd5b); }
+.diag-wrap .el text { font: 500 12px var(--diag-mono, 'IBM Plex Mono', monospace); fill: var(--text-dim); text-transform: none; }
+.diag-wrap [data-path] { transition: opacity 0.25s; }
+.diag-wrap.picking [data-path] { opacity: 0.16; }
+.diag-wrap.picking [data-path].on { opacity: 1; }
+.diag-note { min-height: 2.8em; margin-top: 0.3rem; padding: 0.45rem 0.75rem; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--panel-2); font: 500 0.72rem var(--diag-mono, 'IBM Plex Mono', monospace); color: var(--text-dim); line-height: 1.5; }
+.diag-hint, .diag-code { align-self: center; margin-top: 0.35rem; font: 500 0.66rem var(--diag-mono, 'IBM Plex Mono', monospace); color: var(--text-dimmer); text-align: center; }
+.tool-strip { margin-top: 0.6rem; max-width: 46rem; }
+.tool-strip .ts-h { font: 600 0.66rem var(--diag-mono, 'IBM Plex Mono', monospace); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.35rem; }
+.tool-strip ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.28rem 1rem; }
+.tool-strip li { display: flex; gap: 0.45rem; align-items: baseline; font-size: 0.74rem; line-height: 1.35; color: var(--text-dim); text-align: left; min-width: 0; }
+.tool-strip li b { color: var(--text); font-weight: 600; white-space: nowrap; }
+.tool-strip li span::before { content: "\2013\00a0"; color: var(--text-dimmer); }
+.stack-slide .metric-row .s { font-size: 0.8rem; line-height: 1.4; }
+.stack-slide .metric-row .m { font-size: 0.84rem; }
+@media (max-width: 760px) { .tool-strip ul { grid-template-columns: 1fr; } }
+</style>
 </head>
 <body>
 
@@ -284,6 +334,7 @@
         <div><b>4.7 s</b><span>benchmark reply time of the chosen model</span></div>
         <div><b>1</b><span>public piece: the model has no route in</span></div>
       </div>
+      <div class="tool-strip"><div class="ts-h">Tools, and what each is for</div><ul><li><b>FastAPI</b><span>the one public service: limits, screens, streaming</span></li><li><b>Ollama</b><span>runs the models on the server&#x27;s CPU, no route from outside</span></li><li><b>gemma3:4b</b><span>writes every reply</span></li><li><b>Llama Guard 3 1B</b><span>judges the question and the whole exchange</span></li><li><b>Keyword screens</b><span>refuse blocked topics in 0.1 s, no model</span></li><li><b>Checked briefs</b><span>the only facts a project answer may use</span></li><li><b>Docker Compose + Traefik</b><span>run it, HTTPS for chat.naveenlabs.tech only</span></li></ul></div>
       <div class="live">Live at <a href="https://chat.naveenlabs.tech/">chat.naveenlabs.tech</a> · use the arrow keys or the buttons below</div>
     </div>
     <div class="canvas-wrap" id="canvas-1">
@@ -312,8 +363,41 @@
     </div>
   </section>
 
+  <!-- 3 – Flowchart: pick a case to light its path -->
+  <section class="slide diag-slide" data-slide="3">
+    <div class="slide-num">How a question flows</div>
+    <h1 class="slide-title">One question, <span class="em">every gate it can stop at</span></h1>
+    <p class="slide-lead">Cheap checks in code come first; the model runs only when they pass, and the reply is checked again on the way out. Each red or amber box is a place the question can end. Pick a case to light its path.</p>
+    <div class="diag-wrap picking" id="chat-diag">
+      <div class="pick" role="group" aria-label="Pick a case"></div>
+      <svg viewBox="0 0 1690 390" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Flowchart of the chat route: rate limit, daily cap, keyword screens, project routing, a free slot, a Llama Guard check of the question, the gemma3:4b model, a Llama Guard check of the exchange and a number check, with the exits at each step."><defs><marker id="chatja" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8e97aa"/></marker><marker id="chatjg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#43d69a"/></marker><marker id="chatjr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff8a8a"/></marker><marker id="chatjy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e9bd5b"/></marker></defs><g class="band"><text x="44" y="22">Before the model: plain code, no model</text><line x1="44" y1="32" x2="736" y2="32"/></g><g class="band"><text x="802" y="22">The model and the checks after it</text><line x1="802" y1="32" x2="1646" y2="32"/></g><path data-path="general project brief limit blocked busy guard down flagged invented" class="ln" d="M128,190 H152" marker-end="url(#chatja)"/><path data-path="general project brief limit blocked busy guard down flagged invented" class="ln" d="M280,190 H304" marker-end="url(#chatja)"/><path data-path="general project brief blocked busy guard down flagged invented" class="ln" d="M432,190 H456" marker-end="url(#chatja)"/><path data-path="general project brief busy guard down flagged invented" class="ln" d="M584,190 H608" marker-end="url(#chatja)"/><path data-path="general project busy guard down flagged invented" class="ln" d="M736,190 H800" marker-end="url(#chatja)"/><path data-path="general project guard down flagged invented" class="ln" d="M928,190 H952" marker-end="url(#chatja)"/><path data-path="general project down flagged invented" class="ln" d="M1080,190 H1104" marker-end="url(#chatja)"/><path data-path="general project flagged invented" class="ln" d="M1232,190 H1256" marker-end="url(#chatja)"/><path data-path="project invented" class="ln" d="M1384,190 H1408" marker-end="url(#chatja)"/><path data-path="project" class="ln" d="M1536,190 H1560" marker-end="url(#chatja)"/><path data-path="general" class="ln yel dash" d="M1327,162 V112 H1598 V160" marker-end="url(#chatjy)"/><g class="el" data-path="general"><text x="1462" y="105">general answer: no number check</text></g><path data-path="brief" class="ln yel dash" d="M679,162 V57 H1590 V160" marker-end="url(#chatjy)"/><g class="el" data-path="brief"><text x="1134" y="50">show the brief: no model</text></g><path data-path="limit" class="ln bad" d="M217,218 V300" marker-end="url(#chatjr)"/><path data-path="limit" class="ln bad" d="M369,218 V300" marker-end="url(#chatjr)"/><path data-path="blocked" class="ln yel" d="M521,218 V300" marker-end="url(#chatjy)"/><path data-path="busy" class="ln bad" d="M865,218 V300" marker-end="url(#chatjr)"/><path data-path="guard" class="ln yel" d="M1017,218 V300" marker-end="url(#chatjy)"/><path data-path="down" class="ln bad" d="M1169,218 V300" marker-end="url(#chatjr)"/><path data-path="flagged" class="ln yel" d="M1321,218 V300" marker-end="url(#chatjy)"/><path data-path="invented" class="ln yel" d="M1473,218 V300" marker-end="url(#chatjy)"/><g class="st" data-path="general project brief limit blocked busy guard down flagged invented"><rect x="44" y="162" width="84" height="56" rx="28"/><text x="86" y="186">question</text><text class="s" x="86" y="203">/api/chat</text></g><g class="st" data-path="general project brief limit blocked busy guard down flagged invented"><rect x="154" y="162" width="126" height="56" rx="10"/><text x="217" y="186">rate limit</text><text class="s" x="217" y="203">10 a minute</text></g><g class="st" data-path="general project brief limit blocked busy guard down flagged invented"><rect x="306" y="162" width="126" height="56" rx="10"/><text x="369" y="186">daily cap</text><text class="s" x="369" y="203">50 each, 1,000</text></g><g class="st" data-path="general project brief blocked busy guard down flagged invented"><rect x="458" y="162" width="126" height="56" rx="10"/><text x="521" y="186">keyword screens</text><text class="s" x="521" y="203">harm, blocked</text></g><g class="st" data-path="general project brief busy guard down flagged invented"><rect x="610" y="162" width="126" height="56" rx="10"/><text x="673" y="186">project brief?</text><text class="s" x="673" y="203">route() picks one</text></g><g class="st" data-path="general project busy guard down flagged invented"><rect x="802" y="162" width="126" height="56" rx="10"/><text x="865" y="186">free slot?</text><text class="s" x="865" y="203">2 at a time</text></g><g class="st m" data-path="general project guard down flagged invented"><rect x="954" y="162" width="126" height="56" rx="10"/><text x="1017" y="186">guard: question</text><text class="s" x="1017" y="203">Llama Guard 3 1B</text></g><g class="st m" data-path="general project down flagged invented"><rect x="1106" y="162" width="126" height="56" rx="10"/><text x="1169" y="186">gemma3:4b</text><text class="s" x="1169" y="203">streams the reply</text></g><g class="st m" data-path="general project flagged invented"><rect x="1258" y="162" width="126" height="56" rx="10"/><text x="1321" y="186">guard: exchange</text><text class="s" x="1321" y="203">question + reply</text></g><g class="st" data-path="project invented"><rect x="1410" y="162" width="126" height="56" rx="10"/><text x="1473" y="186">number check</text><text class="s" x="1473" y="203">projects only</text></g><g class="st" data-path="general project brief"><rect x="1562" y="162" width="84" height="56" rx="28"/><text x="1604" y="195">reply</text></g><g class="st bad" data-path="limit"><rect x="154" y="302" width="126" height="56" rx="10"/><text x="217" y="326">429</text><text class="s" x="217" y="343">slow down</text></g><g class="st bad" data-path="limit"><rect x="306" y="302" width="126" height="56" rx="10"/><text x="369" y="326">429</text><text class="s" x="369" y="343">try tomorrow</text></g><g class="st yel" data-path="blocked"><rect x="458" y="302" width="126" height="56" rx="10"/><text x="521" y="326">notice</text><text class="s" x="521" y="343">refusal, helpline</text></g><g class="st bad" data-path="busy"><rect x="802" y="302" width="126" height="56" rx="10"/><text x="865" y="326">503</text><text class="s" x="865" y="343">busy, retry 5 s</text></g><g class="st yel" data-path="guard"><rect x="954" y="302" width="126" height="56" rx="10"/><text x="1017" y="326">notice</text><text class="s" x="1017" y="343">slot freed</text></g><g class="st bad" data-path="down"><rect x="1106" y="302" width="126" height="56" rx="10"/><text x="1169" y="326">503</text><text class="s" x="1169" y="343">model unavailable</text></g><g class="st yel" data-path="flagged"><rect x="1258" y="302" width="126" height="56" rx="10"/><text x="1321" y="326">replaced</text><text class="s" x="1321" y="343">reply swapped</text></g><g class="st yel" data-path="invented"><rect x="1410" y="302" width="126" height="56" rx="10"/><text x="1473" y="326">replaced</text><text class="s" x="1473" y="343">the checked brief</text></g></svg>
+      <div class="diag-note" aria-live="polite"></div>
+    </div>
+    <div class="diag-hint">Grey = plain code · amber outline = a model runs · dashed amber = a step is skipped · red and amber boxes = where it can end</div>
+    <div class="diag-code">Code: chat-api/main.py: chat(), _guard(), _relay() · chat-api/briefs.py: route(), invented_numbers()</div>
+  </section>
+
+  <!-- 4 – The tools: what each does and why -->
+  <section class="slide stack-slide" data-slide="4">
+    <div class="slide-num">The tools</div>
+    <h1 class="slide-title">Which tool does what, <span class="em">and why that one</span></h1>
+    <p class="slide-lead">Every tool in the stack, what it does here and why it was chosen over the alternative.</p>
+    <div class="metric-table" style="--cols: 0.95fr 1.5fr 2fr">
+      <div class="metric-row head"><span>Tool</span><span>What it does here</span><span>Why this one</span></div>
+      <div class="metric-row"><span class="m">FastAPI (chat-api)</span><span class="s">The only thing the internet can reach: rate limits, daily caps, screens, streaming, security headers.</span><span class="s">Ollama has no login and no limits, so a thin service in front holds every limit and guardrail.</span></div>
+      <div class="metric-row"><span class="m">Ollama 0.35.0</span><span class="s">Runs both models on the shared server&#x27;s CPU; pinned image, internal network only.</span><span class="s">Local open models: no per-question cost, and questions never leave the server.</span></div>
+      <div class="metric-row"><span class="m">gemma3:4b</span><span class="s">Writes every reply; project answers get the whole brief in the prompt at temperature 0.</span><span class="s">Chosen over the faster 1.5B model, which got test answers wrong; the price is seconds per reply on a CPU.</span></div>
+      <div class="metric-row"><span class="m">Llama Guard 3 (1B)</span><span class="s">Judges the question before the model runs and the whole exchange after it.</span><span class="s">A trained safety model catches what keyword screens miss. If it is down, the screens still run (it fails open, logged).</span></div>
+      <div class="metric-row"><span class="m">Keyword screens</span><span class="s">Self-harm and blocked-topic patterns, on the question and again on the streamed reply.</span><span class="s">Instant and free, so a blocked question is refused in about 0.1 s; they miss paraphrases, which is what the guard is for.</span></div>
+      <div class="metric-row"><span class="m">Checked briefs</span><span class="s">One markdown brief per project; code checks every number in a project answer against it.</span><span class="s">A small model invents. Code, not the model, decides whether a number is allowed to stay.</span></div>
+      <div class="metric-row"><span class="m">In-memory limits</span><span class="s">Per-visitor rate (10 a minute) and daily counts (50 each, 1,000 for the site).</span><span class="s">One container and nothing else to run. They reset on restart, which is accepted for a personal demo.</span></div>
+      <div class="metric-row"><span class="m">Docker Compose</span><span class="s">Runs chat-api and Ollama; the model gets at most 3 of 4 cores, 2 generations at once.</span><span class="s">One core is always left for the other apps on the same server.</span></div>
+      <div class="metric-row"><span class="m">Traefik</span><span class="s">TLS and routing for chat.naveenlabs.tech only.</span><span class="s">Ollama gets no route at all; n8n and Flowise are bound to localhost behind an SSH tunnel.</span></div>
+    </div>
+  </section>
+
   <!-- 3 — Never expose the model -->
-  <section class="slide" data-slide="3">
+  <section class="slide" data-slide="5">
     <div class="slide-num">The rule behind every design choice</div>
     <h1 class="slide-title">The model is the last line, <span class="em">not the first</span></h1>
     <p class="slide-lead">A small local model will answer anything it is sent, as often as it is sent. So every question meets cheap checks in code first, and the model only runs when they pass. The order matters: the cheapest, most certain checks run first.</p>
@@ -340,7 +424,7 @@
   </section>
 
   <!-- 4 — Three live questions -->
-  <section class="slide" data-slide="4">
+  <section class="slide" data-slide="6">
     <div class="slide-num">Worked example: three live questions</div>
     <h1 class="slide-title">Three questions, <span class="em">three different paths</span></h1>
     <p class="slide-lead">Sent to the live site on 12 Nov 2026 for this deck; replies quoted exactly, times measured from the client.</p>
@@ -356,7 +440,7 @@
   </section>
 
   <!-- 5 — Guardrails -->
-  <section class="slide" data-slide="5">
+  <section class="slide" data-slide="7">
     <div class="slide-num">Guardrails, and what they are not</div>
     <h1 class="slide-title">Two cheap layers, <span class="em">stated honestly</span></h1>
     <div class="card-grid">
@@ -376,7 +460,7 @@ _BLOCKED = re.compile(r<b>"""(?ix) \bphishing\b | \bransomware\b | ..."""</b>)</
   </section>
 
   <!-- 6 — Grounding with a fact sheet -->
-  <section class="slide" data-slide="6">
+  <section class="slide" data-slide="8">
     <div class="slide-num">Grounding without a vector store</div>
     <h1 class="slide-title">A small model invents, <span class="em">so it gets checked briefs</span></h1>
     <p class="slide-lead">Asked about this site, a small model made up answers about its own projects. The fix is one checked brief per project (intro, architecture, strengths, intelligence). A project question gets the model with that project's whole brief, strict rules and temperature 0; code then checks every number in the answer against the brief and falls back to the checked section if one is not there.</p>
@@ -415,7 +499,7 @@ Routing (chat-api/briefs.py):
   </section>
 
   <!-- 7 — Model choice in 3D -->
-  <section class="slide scene-slide" data-slide="7">
+  <section class="slide scene-slide" data-slide="9">
     <div class="slide-num">Choosing the model</div>
     <h1 class="slide-title">The slowest model <span class="em">won</span></h1>
     <p class="slide-lead">Benchmarked on this server (4 vCPU AMD EPYC, no GPU) with the live prompt and reply cap. Bar height is the average reply time; colour is the quality on the test questions. A fast model that invents facts is worse than no model.</p>
@@ -425,7 +509,7 @@ Routing (chat-api/briefs.py):
       <li><b>gemma3:4b</b> 4.7 s, all correct: chosen</li>
       <li><b>Size</b> gemma3:4b is about 3.3 GB on disk, about 3.6 GB loaded</li>
     </ul>
-    <div class="canvas-wrap" id="canvas-7" style="flex:1;">
+    <div class="canvas-wrap" id="canvas-9" style="flex:1;">
       <div class="canvas-wait">Loading the 3D view.</div>
       <div class="legend3d"><span style="--c:#f2777c">invented facts</span><span style="--c:#e2ae4a">mixed</span><span style="--c:#3dd39b">all correct</span></div>
       <div class="canvas-hint">Average reply time in seconds · from the benchmark in the README, 4 Oct 2026</div>
@@ -433,7 +517,7 @@ Routing (chat-api/briefs.py):
   </section>
 
   <!-- 8 — One shared box in 3D -->
-  <section class="slide scene-slide" data-slide="8">
+  <section class="slide scene-slide" data-slide="10">
     <div class="slide-num">One shared box</div>
     <h1 class="slide-title">The model may never <span class="em">take the last core</span></h1>
     <p class="slide-lead">A reply once used all 4 cores and left the other apps on the server waiting. Now Ollama is capped at 3 CPUs and runs exactly 3 threads, so it can never take the fourth core; chat-api is capped at half a CPU. Memory is capped too.</p>
@@ -443,14 +527,14 @@ Routing (chat-api/briefs.py):
       <li><b>Memory</b> Ollama 6 GB: at 4 GB, two loaded models were killed</li>
       <li><b>2 at once</b> a third question gets 503 and a retry in 5 s</li>
     </ul>
-    <div class="canvas-wrap" id="canvas-8" style="flex:1;">
+    <div class="canvas-wrap" id="canvas-10" style="flex:1;">
       <div class="canvas-wait">Loading the 3D view.</div>
       <div class="canvas-hint">CPU caps are shares of the 4 cores, not pinned cores · memory shown as caps, from docker-compose.yml</div>
     </div>
   </section>
 
   <!-- 9 — The cold-load bug -->
-  <section class="slide" data-slide="9">
+  <section class="slide" data-slide="11">
     <div class="slide-num">A bug worth telling</div>
     <h1 class="slide-title">Every visitor saw <span class="em">"Model unavailable"</span></h1>
     <div class="walk">
@@ -462,7 +546,7 @@ Routing (chat-api/briefs.py):
   </section>
 
   <!-- 10 — Limits -->
-  <section class="slide" data-slide="10">
+  <section class="slide" data-slide="12">
     <div class="slide-num">Limits</div>
     <h1 class="slide-title">A public demo <span class="em">that cannot be farmed</span></h1>
     <div class="card-grid two" style="align-items:start">
@@ -485,7 +569,7 @@ Routing (chat-api/briefs.py):
   </section>
 
   <!-- 11 — Decisions -->
-  <section class="slide" data-slide="11">
+  <section class="slide" data-slide="13">
     <div class="slide-num">Decisions and trade-offs</div>
     <h1 class="slide-title">What was chosen, <span class="em">and what it costs</span></h1>
     <div class="metric-table" style="--cols: 1.15fr 0.9fr 1.6fr 1.3fr">
@@ -501,7 +585,7 @@ Routing (chat-api/briefs.py):
   </section>
 
   <!-- 12 — Tests and operations -->
-  <section class="slide" data-slide="12">
+  <section class="slide" data-slide="14">
     <div class="slide-num">Testing and operations</div>
     <h1 class="slide-title">Small, and <span class="em">tested like it matters</span></h1>
     <div class="card-grid">
@@ -527,7 +611,7 @@ Routing (chat-api/briefs.py):
   </section>
 
   <!-- 13 — Summary -->
-  <section class="slide" data-slide="13">
+  <section class="slide" data-slide="15">
     <div class="slide-num">Summary</div>
     <h1 class="slide-title">Small model, <span class="em">careful edges</span></h1>
     <div class="split">
@@ -553,7 +637,7 @@ Routing (chat-api/briefs.py):
   <div class="nav-left"><button class="btn" id="prev-btn">← Prev</button></div>
   <div class="nav-center">
     <div class="step-dots" id="dots" role="group" aria-label="Slides"></div>
-    <div class="step-label">Slide <b id="step-num">1</b> of <b>13</b></div>
+    <div class="step-label">Slide <b id="step-num">1</b> of <b>15</b></div>
   </div>
   <div class="nav-right"><button class="btn primary" id="next-btn">Next →</button></div>
 </footer>
@@ -943,8 +1027,8 @@ function boxScene4(container) {
 const SCENES = {
   1: pathScene,
   2: terraceScene,
-  7: benchScene,
-  8: boxScene4,
+  9: benchScene,
+  10: boxScene4,
 };
 
 function start(s) {
@@ -974,5 +1058,25 @@ const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Pr
 ready.then(() => show(window.deckSlide()));
 </script>
 
+
+<script>
+/* Flowchart slides: pick a case to light its path (data-path lists the case ids that use each element). */
+function pickDiagram(id, cases, first) {
+  var wrap = document.getElementById(id); if (!wrap) return;
+  var pick = wrap.querySelector('.pick'), note = wrap.querySelector('.diag-note');
+  function show(cid) {
+    wrap.querySelectorAll('[data-path]').forEach(function (el) { el.classList.toggle('on', el.getAttribute('data-path').split(' ').indexOf(cid) >= 0); });
+    var c = cases.filter(function (x) { return x[0] === cid; })[0];
+    note.textContent = c[1] + ': ' + c[2];
+    pick.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.case === cid)); });
+  }
+  cases.forEach(function (c) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = c[1]; b.dataset.case = c[0];
+    b.addEventListener('click', function () { show(c[0]); }); pick.appendChild(b);
+  });
+  show(first);
+}
+  pickDiagram('chat-diag', [["general", "General question", "Not about a project. The base prompt goes to gemma3:4b and the reply streams back. Llama Guard then judges the whole exchange, and the number check is skipped because there is no brief to check against."], ["project", "Project question", "route() finds a project, so the whole checked brief goes into the prompt at temperature 0. When the reply ends, code compares every number in it with the brief."], ["brief", "Show the brief", "The visitor pressed 'Show the checked brief'. The brief itself comes back from the files; no model runs and no slot is taken."], ["limit", "Over a limit", "More than 10 questions in 60 seconds from one visitor, or past 50 that UTC day (1,000 for the whole site): HTTP 429. These checks cost nothing and run first."], ["blocked", "Blocked or self-harm", "A regular expression matches a blocked topic (refusal) or self-harm wording (the Tele-MANAS support line). No model ran; this is the 0.1 s refusal."], ["busy", "No free slot", "Two generations at most run at once on the shared box. A third question gets 503 with Retry-After 5; it never queues behind the model."], ["guard", "Guard says unsafe", "Llama Guard 3 judges the question before the model runs. Unsafe gets a refusal, or the support line for the self-harm category, and the slot is released. If the guard cannot answer, the question passes on the keyword screens alone and a warning is logged."], ["down", "Model down", "The model server cannot be reached when the request opens (180 s timeout): HTTP 503, 'Model unavailable', and the slot is released."], ["flagged", "Reply flagged", "A blocked topic appearing in the streamed text cuts the stream; otherwise Llama Guard judges the whole exchange when it ends. Either way a replace line swaps the answer for a refusal."], ["invented", "Invented number", "The reply used a number that is not in the brief. Code replaces the answer with the checked brief section: models explain, code decides."]], 'general');
+</script>
 </body>
 </html>
