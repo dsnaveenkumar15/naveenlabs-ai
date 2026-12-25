@@ -84,12 +84,17 @@ a { color: var(--ink); }
 #chat-send:disabled, #chat-input:disabled, .starter:disabled, .more-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 .chat-note { color: var(--muted); font-size: 13px; margin: 0 6px; max-width: 72ch; }
 
-.foot { padding-bottom: 36px; color: var(--muted); font-size: 14px; }
-.foot p { margin: 0 0 6px; }
-.foot > :first-child { border-top: 1px solid var(--rule); padding-top: 24px; }
-.foot-note { color: var(--ink-2); }
-.foot-by a { font-weight: 600; }
-.disclaimer { font-size: 12.5px; }
+/* Footer: same three columns as Trust, Radar and Blueprints. */
+.foot { max-width: 1180px; margin-top: 28px; padding-bottom: 40px; }
+.foot-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 32px; border-top: 1px solid var(--rule); padding-top: 40px; }
+.foot-about p { font-size: 14px; color: var(--muted); margin: 10px 0 0; max-width: 40ch; }
+.foot-about p a { font-weight: 600; }
+.foot h2 { font-size: 14px; font-weight: 600; margin: 4px 0 12px; }
+.foot ul { list-style: none; padding: 0; margin: 0; }
+.foot li { margin: 0 0 8px; font-size: 14px; }
+.foot li a { color: var(--muted); text-decoration: none; }
+.foot li a:hover { color: var(--ink); }
+.disclaimer { margin: 36px 0 0; padding-top: 20px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--muted); }
 
 /* Once a chat starts: history on top, the composer pinned to the bottom of the screen, cards folded above. */
 .chatting .greeting { display: none; }
@@ -100,6 +105,7 @@ a { color: var(--ink); }
 .chatting .chat-note { order: 5; }
 .chatting .conversation > * { scroll-margin-bottom: 110px; }
 
+@media (max-width: 640px) { .foot-grid { grid-template-columns: 1fr 1fr; } .foot-about { grid-column: 1 / -1; } }
 @media (max-width: 640px) { .top-inner { gap: 10px; } .family { gap: 12px; } .theme-toggle { margin-left: -4px; } .projects { grid-template-columns: 1fr; } .msg, .msg-rich { max-width: 96%; } }
 @media (max-width: 380px) { .family { gap: 9px; font-size: 13.5px; } .home-link { width: 26px; } .home-link img { width: 22px; height: 22px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

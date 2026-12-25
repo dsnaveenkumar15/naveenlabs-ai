@@ -176,6 +176,13 @@ def test_footer_note_is_honest_about_the_small_model():
     assert "A small model running on our own server. It can be wrong; nothing you type is stored." in foot
 
 
+def test_footer_lists_the_other_ai_tools_like_the_sister_sites():
+    foot = HTML[HTML.index("<footer"):]
+    assert "<h2>More AI tools</h2>" in foot and "<h2>More</h2>" in foot
+    links = re.findall(r'<li><a href="https://([\w.]+)">', foot)
+    assert links == ["trust.naveenlabs.tech", "radar.naveenlabs.tech", "blueprints.naveenlabs.tech", "naveenlabs.tech"]
+
+
 def rule(selector):
     m = re.search(re.escape(selector) + r"\s*\{([^}]*)\}", CSS)
     assert m, f"missing rule {selector}"

@@ -9,7 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg?v=2" />
   <link rel="preload" href="fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
   <script src="theme.js?v=2"></script>
-  <link rel="stylesheet" href="style.css?v=10" />
+  <link rel="stylesheet" href="style.css?v=11" />
 </head>
 <body>
   <a class="skip visually-hidden" href="#chat-input">Skip to the message box</a>
@@ -69,9 +69,22 @@
   </main>
 
   <footer class="foot">
-    <p class="foot-note">A small model running on our own server. It can be wrong; nothing you type is stored.</p>
-    <p class="foot-by">Chat is built and run by <a href="https://naveenlabs.tech">Naveenkumar Dhamodharan</a>, part of the naveenlabs AI galaxy.</p>
-    <p class="disclaimer">Independent personal project, not affiliated with or endorsed by any company. Provided as is.</p>
+    <div class="foot-grid">
+      <div class="foot-about">
+        <a class="wordmark" href="/"><img src="icon.svg?v=2" alt="" width="22" height="22">Chat</a>
+        <p>A small model running on our own server. It can be wrong; nothing you type is stored.</p>
+        <p>Designed and built by <a href="https://naveenlabs.tech">Naveenkumar Dhamodharan</a>.</p>
+      </div>
+      <nav aria-label="naveenlabs AI tools">
+        <h2>More AI tools</h2>
+        <ul><li><a href="https://trust.naveenlabs.tech">Trust</a></li><li><a href="https://radar.naveenlabs.tech">Radar</a></li><li><a href="https://blueprints.naveenlabs.tech">Blueprints</a></li></ul>
+      </nav>
+      <nav aria-label="More">
+        <h2>More</h2>
+        <ul><li><a href="https://naveenlabs.tech">naveenlabs.tech</a></li></ul>
+      </nav>
+    </div>
+    <p class="disclaimer">Independent personal project. Not affiliated with or endorsed by any company or project mentioned here. Product and project names belong to their owners. Answers come from a small AI model, provided as is, not professional advice.</p>
   </footer>
 
   <script src="chat.js?v=8"></script>
