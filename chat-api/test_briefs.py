@@ -166,7 +166,7 @@ def test_route_keeps_the_current_project_only_for_a_related_question():
 def test_every_card_question_reaches_its_project():
     html = (Path(__file__).parent / "static" / "index.html").read_text(encoding="utf-8")
     cards = re.findall(r'<button type="button" class="starter" data-project="(\w+)">([^<]+)</button>', html)
-    assert len(cards) == 12
+    assert len(cards) == 8
     for project, question in cards:
         assert route(question, project, None, LOADED) == project, question
 

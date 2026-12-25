@@ -121,7 +121,7 @@ def test_home_is_greeting_composer_projects_conversation():
     order = [HTML.index(s) for s in ('<h1', 'id="chat-form"', 'id="starters"', 'id="chat-window"')]
     assert order == sorted(order)
     cards = re.findall(r'<div class="project project-(\w+)" data-project="\1">(.*?)</div>', HTML, re.S)
-    assert [k for k, _ in cards] == ["trust", "radar", "blueprints", "tradfi", "web3", "chat"]
+    assert [k for k, _ in cards] == ["trust", "radar", "blueprints", "chat"]
     assert all(body.count('class="starter"') == 2 and "built?" in body for _, body in cards)
     assert all(f'data-project="{k}"' in body for k, body in cards)
     assert all("data-section=" not in body for _, body in cards)          # the card's own question goes to the model
@@ -149,15 +149,22 @@ def test_more_buttons_ask_for_the_detailed_section():
 
 
 def test_the_greeting_says_what_chat_knows():
-    assert "Ask about any of the six projects, or anything else." in HTML
+    assert "Ask about any of the four projects, or anything else." in HTML
 
 
 def test_every_icon_used_is_in_the_sprite_and_within_budget():
     sprite = (STATIC / "icons.svg").read_text(encoding="utf-8")
     used = set(re.findall(r'icons\.svg#([\w-]+)', HTML))
-    assert {"i-trust", "i-radar", "i-blueprints", "i-tradfi", "i-web3", "i-chat", "i-send"} <= used
+    assert {"i-trust", "i-radar", "i-blueprints", "i-chat", "i-send"} <= used
     assert all(f'id="{icon}"' in sprite for icon in used)
     assert (STATIC / "icons.svg").stat().st_size <= 15_000
+
+
+def test_menu_has_the_three_ai_apps_and_the_home_icon():
+    menu = HTML[HTML.index('<nav class="family"'):HTML.index("</nav>")]
+    assert re.findall(r'href="https://(\w+)\.naveenlabs\.tech">', menu) == ["trust", "radar", "blueprints"]
+    assert 'class="home-link" href="https://naveenlabs.tech"' in HTML and 'aria-label="naveenlabs.tech, home of all apps"' in HTML
+    assert (STATIC / "naveenlabs.svg").is_file()
 
 
 def test_send_button_has_a_name_and_the_input_a_label():

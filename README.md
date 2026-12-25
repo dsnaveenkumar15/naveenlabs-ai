@@ -17,9 +17,9 @@ Status (2026-10-09): Chat and Ollama are deployed and healthy. n8n and Flowise a
 Open the private tools with `ssh -L 5678:127.0.0.1:5678 -L 3000:127.0.0.1:3000 root@VPS`. They must never get a
 public hostname (other products' names and admin logins; see the hosting-policy rules).
 
-**Chat's look:** its own "soft conversational" theme in `chat-api/static/` (lavender, DM Sans, speech-bubble mark,
+**Chat's look:** its own "soft conversational" theme in `chat-api/static/` (white page, violet accent, DM Sans, speech-bubble mark,
 soft filled icons in `icons.svg`), light by default with the shared light/dark toggle. One column: greeting, a pill composer
-pinned at the top, six project cards (they fold away once a chat starts, a "Projects" button brings them back),
+pinned at the top, four project cards (they fold away once a chat starts, a "Projects" button brings them back),
 then the conversation; answers render headings and lists from a small Markdown subset, never as HTML.
 `chat-api/test_page.py` checks tokens, contrast, budgets and markup.
 
