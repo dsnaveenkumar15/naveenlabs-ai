@@ -21,6 +21,10 @@ services:
       - CHAT_GUARD_MODEL=${CHAT_GUARD_MODEL:-llama-guard3:1b}   # pull it first: ollama pull llama-guard3:1b
       - TRUST_PROXY=1
       - OLLAMA_URL=http://ollama:11434/api/chat
+      - CHAT_SETTINGS_FILE=/data/settings.json
+      - CONTROL_TOKEN=${CHAT_CONTROL_TOKEN:-}     # the private console's token; empty: no control interface
+    volumes:
+      - chat_data:/data
     depends_on:
       - ollama
     restart: unless-stopped
@@ -76,6 +80,7 @@ services:
       - 127.0.0.1:3000:3000     # private: reach it through an SSH tunnel, never a public hostname
 
 volumes:
+  chat_data:
   ollama_data:
   n8n_data:
   flowise_data:

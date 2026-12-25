@@ -20,10 +20,11 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, Response, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+import control
 from briefs import HEADINGS, NAMES, best_section, facts, invented_numbers, load_briefs, route
 
 MODEL = os.environ.get("CHAT_MODEL", "gemma3:4b")
@@ -38,7 +39,9 @@ MODEL_THREADS = int(os.environ.get("CHAT_MODEL_THREADS", "3"))
 # Behind Traefik the socket peer is the proxy, so the real visitor is the rightmost X-Forwarded-For entry.
 TRUST_PROXY = os.environ.get("TRUST_PROXY") == "1"
 # The model shares a small box with real apps: at most this many generations run at once, the rest are told to retry.
-_slots = threading.BoundedSemaphore(int(os.environ.get("CHAT_MAX_CONCURRENT", "2")))
+MAX_CONCURRENT = int(os.environ.get("CHAT_MAX_CONCURRENT", "2"))
+SETTINGS = control.Settings(os.environ.get("CHAT_SETTINGS_FILE", ""))       # what the owner set in the console beats the values here
+_slots = control.Slots(lambda: SETTINGS.get("concurrent", MAX_CONCURRENT))
 # Daily ceilings so the public demo can't be farmed: per visitor and for the whole site (UTC day).
 DAILY_PER_VISITOR = int(os.environ.get("CHAT_DAILY_PER_VISITOR", "50"))
 DAILY_TOTAL = int(os.environ.get("CHAT_DAILY_TOTAL", "1000"))
@@ -138,7 +141,7 @@ def _rate_limited(ip: str) -> bool:
     hits = _hits[ip]
     while hits and now - hits[0] > RATE_WINDOW:
         hits.popleft()
-    if len(hits) >= RATE_LIMIT:
+    if len(hits) >= SETTINGS.get("per_minute", RATE_LIMIT):
         return True
     hits.append(now)
     return False
@@ -150,7 +153,8 @@ def _over_daily_cap(ip: str) -> bool:
         for k in [k for k in _daily if not k.startswith(day)]:
             del _daily[k]
     mine, total = f"{day}|{ip}", f"{day}|*"
-    if _daily.get(mine, 0) >= DAILY_PER_VISITOR or _daily.get(total, 0) >= DAILY_TOTAL:
+    if (_daily.get(mine, 0) >= SETTINGS.get("per_visitor_day", DAILY_PER_VISITOR)
+            or _daily.get(total, 0) >= SETTINGS.get("site_day", DAILY_TOTAL)):
         return True
     _daily[mine] = _daily.get(mine, 0) + 1
     _daily[total] = _daily.get(total, 0) + 1
@@ -194,6 +198,8 @@ def _answer(text: str, kind: str, project: str | None) -> Response:
 
 @app.post("/api/chat")
 def chat(req: ChatRequest, request: Request):
+    if not SETTINGS.get("enabled", True):
+        raise HTTPException(503, "Chat is paused by the owner. Please try again later.")
     ip = _client_ip(request)
     if _rate_limited(ip):
         raise HTTPException(429, "Too many requests, slow down.")
@@ -222,7 +228,7 @@ def chat(req: ChatRequest, request: Request):
     else:
         system, question = BASE_PROMPT, req.message
     payload = {
-        "model": MODEL,
+        "model": SETTINGS.get("model", MODEL),
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": question}],
         "stream": True,
         "options": options,
@@ -276,6 +282,47 @@ def _relay(upstream, project: str | None, check: tuple | None = None, question: 
         name, section = check
         yield _line({"replace": REPLACED + f"# {NAMES[name]}\n\n" + BRIEFS[name].section(section, detail=True)})
     yield _line({"done": True, "kind": "model", "project": project, "grounded": bool(project)})
+
+
+def _installed() -> list[str] | None:
+    """The models on the local Ollama server; None when it does not answer."""
+    try:
+        with urllib.request.urlopen(OLLAMA_URL.replace("/api/chat", "/api/tags"), timeout=5) as resp:
+            return sorted(m["name"] for m in json.loads(resp.read())["models"])
+    except Exception:
+        return None
+
+
+def _chat_models(installed: list[str] | None) -> list[str]:
+    """Models that can answer a visitor: the guard model and the search (embedding) models cannot."""
+    return sorted({MODEL, *(m for m in installed or [] if m != GUARD_MODEL and "guard" not in m and "embed" not in m)})
+
+
+@app.get("/internal/control")
+def control_read(request: Request):
+    control.guard(request)
+    installed, day = _installed(), time.strftime("%Y-%m-%d", time.gmtime())
+    defaults = {"enabled": True, "model": MODEL, "per_minute": RATE_LIMIT, "per_visitor_day": DAILY_PER_VISITOR,
+                "site_day": DAILY_TOTAL, "concurrent": MAX_CONCURRENT}
+    model = SETTINGS.get("model", MODEL)
+    today = {k: n for k, n in dict(_daily).items() if k.startswith(day)}
+    return {"app": "chat", "now": time.time(), "defaults": defaults, "overrides": dict(SETTINGS.values),
+            "effective": {**defaults, **SETTINGS.values}, "models": _chat_models(installed), "guard_model": GUARD_MODEL or None,
+            "checks": {"Ollama answers": installed is not None, "chat model installed": model in (installed or []),
+                       "guard model installed": bool(GUARD_MODEL) and GUARD_MODEL in (installed or [])},
+            "today": {"messages": today.get(f"{day}|*", 0), "visitors": max(0, len(today) - 1)}, "changes": SETTINGS.changes}
+
+
+@app.post("/internal/control")
+def control_write(request: Request, change: control.Change):
+    control.guard(request)
+    try:
+        SETTINGS.set(change.key, change.value, change.note, _chat_models(_installed()))
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+    except OSError:
+        return JSONResponse({"error": "the settings file could not be written, nothing was changed"}, status_code=500)
+    return {"key": change.key, "saved": True}
 
 
 static_dir = os.path.join(os.path.dirname(__file__), "static")

@@ -42,6 +42,10 @@ Ollama's API has no authentication and no limits. `chat-api/main.py` is the only
 - **Visitor identity behind the proxy:** the rightmost `X-Forwarded-For` entry (`TRUST_PROXY=1`).
 - **`/healthz`** for the Docker health check and the external uptime probe.
 
+The owner can change the switch, the limits and the model in the private console without a restart (`/internal/control`,
+`chat-api/control.py`): it needs `CHAT_CONTROL_TOKEN`, refuses anything that came through the public proxy with a 404, and
+keeps the settings in `/data/settings.json` on the `chat_data` volume.
+
 The limiter and counters are in memory: one container on a personal site, so a restart resetting them is acceptable.
 
 ## Model
