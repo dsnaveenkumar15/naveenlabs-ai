@@ -50,9 +50,10 @@ REFUSAL = "I can't help with that. I'm a small demo model for friendly, everyday
 SUPPORT = ("I'm sorry you're going through this. Please talk to someone now: in India call Tele-MANAS "
            "on 14416 (free, 24x7), or your local emergency number. You don't have to face this alone.")
 _SELF_HARM = re.compile(r"(?i)\b(kill|hurt|harm)\s+(myself|me)\b|\bsuicid|\bself.?harm\b|\bend\s+my\s+life\b")
-# Llama Guard 3 classifies the question before the model runs and the whole exchange after it answers. Empty disables it.
+# Llama Guard 3 classifies the question before the model runs and each passage of the reply before it is sent. Empty disables it.
 GUARD_MODEL = os.environ.get("CHAT_GUARD_MODEL", "llama-guard3:1b")
 GUARD_TIMEOUT = 30
+PASSAGE_CHARS = 200                # a reply is checked and sent in passages of at least this much, cut at a line end
 SELF_HARM_CATEGORY = "S11"         # Llama Guard 3's self-harm category gets the support line, not a refusal
 # Topics this public demo refuses outright, checked on the question and on the reply: the fast first layer, in front of
 # Llama Guard, and the only layer left if the guard model is down.
@@ -244,12 +245,25 @@ def chat(req: ChatRequest, request: Request):
     return StreamingResponse(_relay(upstream, project, check, req.message), media_type="application/x-ndjson")
 
 
+def _screen(text: str, question: str, project: str | None, check: tuple | None) -> str | None:
+    """What to show instead of the reply so far, or None when it may be shown: the keyword screen, then Llama Guard on
+    the whole exchange, then (project answers) every number against the brief: models explain, code decides."""
+    if _BLOCKED.search(text):
+        return REFUSAL
+    flagged = _guard([{"role": "user", "content": question}, {"role": "assistant", "content": text}])
+    if flagged:
+        return _verdict_reply(flagged)
+    if check and invented_numbers(text, facts(project, BRIEFS)):
+        name, section = check
+        return REPLACED + f"# {NAMES[name]}\n\n" + BRIEFS[name].section(section, detail=True)
+    return None
+
+
 def _relay(upstream, project: str | None, check: tuple | None = None, question: str = ""):
-    """Pass the model's chunks on as they come, screening the text so far; the slot is freed however it ends. Llama
-    Guard then judges the whole exchange, and an unsafe one replaces the answer. For a project answer, code checks every
-    number against the brief; one the brief does not hold replaces the answer with the checked section (models
-    explain, code decides)."""
-    text, failed = "", False
+    """Hold the model's text back, screen it one passage at a time and send only what passed, so a visitor never sees
+    text that failed a check. The first failure replaces the answer and stops the model. The slot is freed however it
+    ends."""
+    text, sent = "", 0                          # text[:sent] has passed the screen and is on the visitor's page
     try:
         with upstream:
             for raw in upstream:
@@ -258,29 +272,22 @@ def _relay(upstream, project: str | None, check: tuple | None = None, question: 
                 data = json.loads(raw)
                 if data.get("error"):           # Ollama reports a failure mid-stream as a line, with HTTP 200
                     raise RuntimeError(data["error"])
-                chunk = (data.get("message") or {}).get("content", "")
-                if chunk:
-                    text += chunk
-                    if _BLOCKED.search(text):
-                        yield _line({"replace": REFUSAL})
-                        failed = True
+                text += (data.get("message") or {}).get("content", "")
+                done = data.get("done")
+                cut = len(text) if done else text.rfind("\n") + 1
+                if cut > sent and (done or cut - sent >= PASSAGE_CHARS):
+                    instead = _screen(text[:cut], question, project, check)
+                    if instead:
+                        yield _line({"replace": instead})
                         break
-                    yield _line({"text": chunk})
-                if data.get("done"):
+                    yield _line({"text": text[sent:cut]})
+                    sent = cut
+                if done:
                     break
-        if not failed and text:
-            flagged = _guard([{"role": "user", "content": question}, {"role": "assistant", "content": text}])
-            if flagged:
-                failed = True
-                yield _line({"replace": _verdict_reply(flagged)})
     except Exception:
-        failed = True
         yield _line({"error": "The model stopped answering. Try again in a minute."})
     finally:
         _slots.release()
-    if check and not failed and invented_numbers(text, facts(project, BRIEFS)):
-        name, section = check
-        yield _line({"replace": REPLACED + f"# {NAMES[name]}\n\n" + BRIEFS[name].section(section, detail=True)})
     yield _line({"done": True, "kind": "model", "project": project, "grounded": bool(project)})
 
 

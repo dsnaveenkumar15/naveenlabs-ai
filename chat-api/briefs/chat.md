@@ -20,8 +20,8 @@ A thin, guarded FastAPI service (chat-api) in front of a local Ollama model runt
 - **chat-api**: FastAPI, non-root, read-only filesystem, all capabilities dropped, CPU and memory limits, and a health check. It serves the static page and one API endpoint.
 - **Ollama**: runs the model with a CPU cap so the other apps on the server keep their share; it has no public address.
 - **Routing a question**: a question naming a project, or a follow-up sharing words with the last brief shown, goes to the model with that project's whole brief in its detailed form; anything else is a general question. "Show the checked brief" returns the brief itself without the model.
-- **Checking the answer**: when a project answer is complete, code compares every number in it with the brief; if one is not in the brief, the answer is replaced by the checked brief section.
-- **Streaming**: model answers arrive word by word, and the reply screen checks the text as it grows.
+- **Checking the answer**: before each passage of a project answer is shown, code compares every number in it with the brief; if one is not in the brief, the answer is replaced by the checked brief section.
+- **Streaming**: model answers arrive one passage at a time; each passage is checked on the server first, and only text that passed is shown.
 - **The page**: plain HTML, CSS and JavaScript with a strict content security policy and no inline code; answers are rendered from a small Markdown subset into page elements, never as raw HTML.
 
 ## Strengths
@@ -33,7 +33,7 @@ A thin, guarded FastAPI service (chat-api) in front of a local Ollama model runt
 <!-- more -->
 
 - **Limits**: 10 questions a minute per visitor, 50 per visitor per day, 1,000 per day for the whole site, at most 2 model answers at once (others are asked to retry), questions up to 1,000 characters.
-- **Guardrails**: a topic screen on the question and the reply (weapons, malware, phishing and scams, drugs, sexual content); a supportive reply with the Tele-MANAS helpline (14416) for self-harm; a system prompt that refuses harmful requests and gives no medical, legal or financial advice.
+- **Guardrails**: a topic screen on the question and the reply (weapons, malware, phishing and scams, drugs, sexual content); Llama Guard 3, a small safety model, judges the question and then each passage of the answer before it is shown; a supportive reply with the Tele-MANAS helpline (14416) for self-harm; a system prompt that refuses harmful requests and gives no medical, legal or financial advice.
 - **Security headers** on every response: strict CSP, HSTS, `nosniff`, `frame-ancestors 'none'` and a permissions policy; API docs are turned off.
 - **Model chosen by measurement**: gemma3:4b was picked after benchmarking three models on this server with the live prompt; the smaller one invented facts, gemma answered the test questions correctly.
 - **Tested**: unit tests cover the limits, the guardrails, the routing to briefs, streaming and the page's theme, contrast and markup.
@@ -47,4 +47,4 @@ Chat runs gemma3:4b, an open-weights model from Google, on the server's CPU with
 - **The model**: gemma3:4b (open weights, about 3.3 GB), run by Ollama on 3 of the server's 4 CPU cores, so the other apps keep working while it answers.
 - **Measured, then decided**: given only part of a brief, the model mixed up facts (it described Trust's code guard as agents probing the system). Given the whole brief, the strict rules and temperature 0, five test questions came back faithful with no invented numbers, at the cost of a slower start.
 - **Models explain, code decides**: a number in an answer that the brief does not hold replaces the answer with the checked brief section, and every project answer offers the brief it was written from.
-- **Safety around the model**: the question is screened before the model sees it, and the answer is screened as it streams; a match replaces the answer with a refusal.
+- **Safety around the model**: the question is screened before the model sees it, and each passage of the answer is screened before it is shown; a match replaces the answer with a refusal.

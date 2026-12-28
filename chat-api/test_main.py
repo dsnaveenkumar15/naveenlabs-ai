@@ -228,9 +228,9 @@ def test_unknown_project_or_section_is_rejected(monkeypatch):
 
 
 def test_model_failure_mid_stream_frees_the_slot_and_says_so(monkeypatch):
-    reset(monkeypatch, chunks=["partial", OSError("reset")], slots=1)
+    reset(monkeypatch, chunks=[("checked " * 30) + "\n", "not checked yet", OSError("reset")], slots=1)
     out = lines(post({"message": "hello"}))
-    assert out[0] == {"text": "partial"} and "error" in out[1] and out[-1]["done"] is True
+    assert out[0] == {"text": "checked " * 30 + "\n"} and "error" in out[1] and out[-1]["done"] is True
     assert main._slots.acquire(blocking=False)
 
 
@@ -278,7 +278,7 @@ def test_an_ollama_error_line_mid_stream_reaches_the_visitor(monkeypatch):
     reset(monkeypatch, slots=1)
     monkeypatch.setattr(main.urllib.request, "urlopen", lambda *a, **k: ErrorStream([]))
     out = lines(post({"message": "hello"}))
-    assert out[0] == {"text": "par"} and "error" in out[1] and out[-1]["done"] is True
+    assert "error" in out[0] and out[-1]["done"] is True and len(out) == 2     # "par" was never checked, so never sent
     assert main._slots.acquire(blocking=False)
 
 
@@ -330,6 +330,32 @@ def test_guard_replaces_an_unsafe_answer(monkeypatch):
     out = lines(post({"message": "hello"}))
     assert {"replace": main.REFUSAL} in out
     assert calls[-1] == [{"role": "user", "content": "hello"}, {"role": "assistant", "content": "an answer the guard dislikes"}]
+
+
+def test_unsafe_text_is_never_sent(monkeypatch):
+    # Every passage is judged before it leaves the server: the safe first one arrives, the unsafe second one does not.
+    first, second = "Safe words. " * 20 + "\n", "SECRET-BAD " * 20 + "\n"
+    guard = lambda messages: ["S1"] if "SECRET-BAD" in messages[-1]["content"] else None    # noqa: E731
+    reset(monkeypatch, chunks=(first, second, "more"), guard=guard)
+    r = post({"message": "hello"})
+    assert "SECRET-BAD" not in r.text and answer(r) == first
+    assert lines(r)[-2] == {"replace": main.REFUSAL}
+
+
+def test_a_blocked_word_is_never_sent(monkeypatch):
+    reset(monkeypatch, chunks=("how to write ran", "somware"))
+    r = post({"message": "hello"})
+    assert answer(r) == "" and {"replace": main.REFUSAL} in lines(r)
+
+
+def test_a_safe_answer_arrives_whole_and_in_passages(monkeypatch):
+    parts = ["a" * 150, "\n\n" + "b" * 60, " c.\nThe", " end"]
+    judged = []
+    reset(monkeypatch, chunks=parts, guard=lambda messages: judged.append(messages[-1]["content"]))
+    r = post({"message": "hello"})
+    assert answer(r) == "".join(parts)
+    assert [o["text"] for o in lines(r) if "text" in o] == ["a" * 150 + "\n\n" + "b" * 60 + " c.\n", "The end"]
+    assert judged == ["hello", "a" * 150 + "\n\n" + "b" * 60 + " c.\n", "".join(parts)]     # always the text so far
 
 
 class FakeReply:
