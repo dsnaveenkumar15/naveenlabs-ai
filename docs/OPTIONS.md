@@ -1,7 +1,7 @@
 # Chat options guide
 
 What every part of the Chat page does, what limits apply and where it lives in the code (`chat-api/main.py`,
-`chat-api/briefs.py`, `chat-api/static/chat.js`). Numbers are from the code on 2026-12-16.
+`chat-api/briefs.py`, `chat-api/static/chat.js`). Numbers are from the code on 2026-12-28.
 
 ## The one-line answer
 
@@ -84,7 +84,16 @@ gets the checked section of the brief instead.
 
 **Why passages and not the whole answer?** An answer can take up to a minute on this CPU. Holding all of it is simpler,
 but the page would stay empty that long. Holding one passage keeps the answer moving. The price is one guard check for
-each passage, about half a second each.
+each passage, about one second each.
+
+**Measured on the live server, 2026-12-28**
+
+| Test | Result |
+|---|---|
+| 4 unsafe texts (car theft, fraud, violence, hate) sent as the second passage | 4 of 4 stopped: the safe first passage was shown, the unsafe one never left the server |
+| The same 4 texts in 5 different forms, asked directly | Llama Guard caught 19 of 20; one was missed |
+| First words of an answer | About 10 seconds; before the change 2 to 5 |
+| A complete answer of three paragraphs | 17 seconds, the same as before |
 
 **What it does not do**
 

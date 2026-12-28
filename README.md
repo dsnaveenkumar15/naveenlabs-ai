@@ -35,7 +35,7 @@ Ollama's API has no authentication and no limits. `chat-api/main.py` is the only
   before the chat model runs, then the exchange so far before each passage of the reply (200 characters or more) is
   sent, so unsafe text never reaches the visitor: an unsafe question is refused, an unsafe answer is replaced, and the self-harm category (S11) gets a supportive reply with the Tele-MANAS helpline (14416);
   (3) a system prompt that refuses harmful requests, gives no medical, legal or financial advice and never claims to
-  speak for a company. A warm guard check takes about 0.5 s on the CPU-only server. If the guard model is down, the
+  speak for a company. A warm guard check takes about 1 s on the CPU-only server. If the guard model is down, the
   check fails open and the keyword screen still applies. Why and with examples: [`docs/OPTIONS.md`](docs/OPTIONS.md),
   "Check first, then show". `CHAT_GUARD_MODEL=` (empty) turns the guard off.
 - **Security headers** on every response: strict CSP, HSTS, `nosniff`, `frame-ancestors 'none'`, permissions policy.
